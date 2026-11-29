@@ -4313,5 +4313,10 @@
     "date": "2026-11-28T15:00",
     "weather_code": 2,
     "temperature": 16.5
+  },
+  {
+    "date": "2026-11-29T23:45",
+    "weather_code": 0,
+    "temperature": 6.3
   }
 ]
