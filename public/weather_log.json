@@ -4378,5 +4378,10 @@
     "date": "null",
     "weather_code": null,
     "temperature": null
+  },
+  {
+    "date": "2026-12-08T18:30",
+    "weather_code": 2,
+    "temperature": 14.9
   }
 ]
