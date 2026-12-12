@@ -4408,5 +4408,10 @@
     "date": "2026-12-11T22:30",
     "weather_code": 2,
     "temperature": 9.2
+  },
+  {
+    "date": "2026-12-12T22:30",
+    "weather_code": 1,
+    "temperature": 9.1
   }
 ]
