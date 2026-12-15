@@ -4423,5 +4423,10 @@
     "date": "2026-12-14T13:00",
     "weather_code": 3,
     "temperature": 7.5
+  },
+  {
+    "date": "2026-12-15T09:15",
+    "weather_code": 1,
+    "temperature": 6.4
   }
 ]
