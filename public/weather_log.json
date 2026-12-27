@@ -4568,5 +4568,10 @@
     "date": "2026-12-27T13:00",
     "weather_code": 0,
     "temperature": 7.2
+  },
+  {
+    "date": "2026-12-27T21:30",
+    "weather_code": 0,
+    "temperature": 2.9
   }
 ]
