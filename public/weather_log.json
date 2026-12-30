@@ -4603,5 +4603,10 @@
     "date": "2026-12-30T13:45",
     "weather_code": 0,
     "temperature": 9.1
+  },
+  {
+    "date": "2026-12-30T22:30",
+    "weather_code": 2,
+    "temperature": 4.6
   }
 ]
