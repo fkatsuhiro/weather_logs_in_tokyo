@@ -42,3 +42,33 @@ export interface DailyStats {
   max: number;
   min: number;
 }
+
+/** src/data/cities.json */
+export interface City {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+/** public/data/latest.json の各都市 */
+export interface LatestWeather {
+  time: string; // "YYYY-MM-DDTHH:mm" (JST)
+  weather_code: number;
+  temperature: number;
+}
+
+export interface LatestData {
+  updatedAt: string; // "YYYY-MM-DDTHH:mm" (JST)
+  cities: Record<string, LatestWeather>;
+}
+
+/** public/data/history/<cityId>.json は日付昇順の DailyRecord[] */
+export interface DailyRecord {
+  date: string; // "YYYY-MM-DD"
+  weather_code: number;
+  t_max: number;
+  t_min: number;
+  t_mean: number;
+  precipitation: number; // mm
+}

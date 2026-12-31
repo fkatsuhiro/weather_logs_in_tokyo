@@ -1,5 +1,5 @@
 import type {
-  WeatherData,
+  DailyRecord,
   WeatherDisplay,
   WeatherCategory,
   MonthlySummary,
@@ -18,33 +18,21 @@ export function getWeatherDisplay(code: number): WeatherDisplay {
   return { icon: '❓', label: '不明', category: 'unknown' };
 }
 
-export function groupByDate(logs: WeatherData[]): Record<string, WeatherData[]> {
-  return logs.reduce<Record<string, WeatherData[]>>((acc, log) => {
-    const key = log.date.split('T')[0];
+/** "YYYY-MM" ごとにまとめる */
+export function groupByMonth(records: DailyRecord[]): Record<string, DailyRecord[]> {
+  return records.reduce<Record<string, DailyRecord[]>>((acc, record) => {
+    const key = record.date.slice(0, 7);
     if (!acc[key]) acc[key] = [];
-    acc[key].push(log);
+    acc[key].push(record);
     return acc;
   }, {});
 }
 
-export function groupByMonth(logs: WeatherData[]): Record<string, WeatherData[]> {
-  return logs.reduce<Record<string, WeatherData[]>>((acc, log) => {
-    const key = log.date.slice(0, 7); // "YYYY-MM"
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(log);
-    return acc;
-  }, {});
-}
-
-export function calcMonthlySummary(monthKey: string, logs: WeatherData[]): MonthlySummary {
-  const temps = logs.map((l) => l.temperature);
-  const avgTemp = temps.reduce((s, t) => s + t, 0) / temps.length;
-  const maxTemp = Math.max(...temps);
-  const minTemp = Math.min(...temps);
-
+/** records は1件以上の同一月のレコード */
+export function calcMonthlySummary(monthKey: string, records: DailyRecord[]): MonthlySummary {
   const weatherCounts: Partial<Record<WeatherCategory, number>> = {};
-  for (const log of logs) {
-    const { category } = getWeatherDisplay(log.weather_code);
+  for (const record of records) {
+    const { category } = getWeatherDisplay(record.weather_code);
     weatherCounts[category] = (weatherCounts[category] ?? 0) + 1;
   }
 
@@ -52,47 +40,35 @@ export function calcMonthlySummary(monthKey: string, logs: WeatherData[]): Month
     Object.entries(weatherCounts) as [WeatherCategory, number][]
   ).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
 
-  const sortedDates = [...logs].sort((a, b) => a.date.localeCompare(b.date));
+  const dates = records.map((r) => r.date).sort();
   const [year, month] = monthKey.split('-').map(Number);
 
   return {
     monthKey,
     year,
     month,
-    avgTemp,
-    maxTemp,
-    minTemp,
+    avgTemp: records.reduce((s, r) => s + r.t_mean, 0) / records.length,
+    maxTemp: Math.max(...records.map((r) => r.t_max)),
+    minTemp: Math.min(...records.map((r) => r.t_min)),
     dominantWeather: getWeatherDisplay(
-      logs.find((l) => getWeatherDisplay(l.weather_code).category === dominantCategory)!
+      records.find((r) => getWeatherDisplay(r.weather_code).category === dominantCategory)!
         .weather_code,
     ),
     weatherCounts,
-    dataPoints: logs.length,
-    firstDate: sortedDates[0].date.split('T')[0],
-    lastDate: sortedDates[sortedDates.length - 1].date.split('T')[0],
+    dataPoints: records.length,
+    firstDate: dates[0],
+    lastDate: dates[dates.length - 1],
   };
 }
 
-export function buildMonthlySummaries(logs: WeatherData[]): MonthlySummary[] {
-  const byMonth = groupByMonth(logs);
-  return Object.entries(byMonth)
-    .sort(([a], [b]) => b.localeCompare(a))
-    .map(([key, entries]) => calcMonthlySummary(key, entries));
-}
-
-export function computeDailyStats(logs: WeatherData[], monthKey: string): DailyStats[] {
-  const monthLogs = logs.filter((l) => l.date.startsWith(monthKey));
-  const byDay = groupByDate(monthLogs);
-  return Object.entries(byDay)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, dayLogs]) => {
-      const temps = dayLogs.map((l) => l.temperature);
-      return {
-        day: parseInt(date.split('-')[2], 10),
-        date,
-        avg: temps.reduce((s, t) => s + t, 0) / temps.length,
-        max: Math.max(...temps),
-        min: Math.min(...temps),
-      };
-    });
+export function computeDailyStats(records: DailyRecord[]): DailyStats[] {
+  return [...records]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((r) => ({
+      day: Number(r.date.slice(8, 10)),
+      date: r.date,
+      avg: r.t_mean,
+      max: r.t_max,
+      min: r.t_min,
+    }));
 }
