@@ -71,7 +71,7 @@ export default defineConfig([
   },
 ])
 ```
-# weather_logs_in_tokyo
+# weather_statistics
 
 ## Cloudflare Pages へのデプロイ
 
@@ -85,7 +85,7 @@ Cloudflare 側の Git 連携は設定しないでください。日次のデー�
 ```bash
 pnpm install
 pnpm exec wrangler login
-pnpm exec wrangler pages project create weather-logs-in-tokyo --production-branch=main
+pnpm exec wrangler pages project create weather-statistics --production-branch=main
 ```
 
 別の名前にする場合は、`wrangler.jsonc` の `name` も合わせて変更してください。
@@ -120,4 +120,4 @@ http://localhost:8788 で確認できます。Cloudflare へのログインは�
 
 Cloudflare Pages の表示を確認したあと、リポジトリの Settings > Pages で公開を停止します
 (Source が GitHub Actions の場合は、公開中のサイトのメニューから Unpublish site を選びます)。
-旧 URL (`/weather_logs_in_tokyo/`) からの自動転送はないため、リンクを掲載している場合は差し替えてください。
+旧 URL (`/weather_statistics/` や `/weather_logs_in_tokyo/`) からの自動転送はないため、リンクを掲載している場合は差し替えてください。

@@ -26,3 +26,8 @@ dist-ssr
 # Cloudflare (wrangler)
 .wrangler
 .dev.vars*
+
+# Test output
+coverage
+playwright-report
+test-results
