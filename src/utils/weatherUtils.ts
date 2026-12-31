@@ -7,15 +7,15 @@ import type {
 } from '../types/weather';
 
 export function getWeatherDisplay(code: number): WeatherDisplay {
-  if (code === 0) return { icon: '☀️', label: '快晴', category: 'clear' };
-  if (code <= 3) return { icon: '🌤️', label: '晴れ・曇り', category: 'partly_cloudy' };
-  if (code === 45 || code === 48) return { icon: '🌫️', label: '霧', category: 'fog' };
+  if (code === 0) return { short: '晴', label: '快晴', category: 'clear' };
+  if (code <= 3) return { short: '晴曇', label: '晴れ・曇り', category: 'partly_cloudy' };
+  if (code === 45 || code === 48) return { short: '霧', label: '霧', category: 'fog' };
   if ((code >= 51 && code <= 65) || (code >= 80 && code <= 82))
-    return { icon: '☔', label: '雨', category: 'rain' };
+    return { short: '雨', label: '雨', category: 'rain' };
   if ((code >= 66 && code <= 77) || (code >= 85 && code <= 86))
-    return { icon: '❄️', label: '雪', category: 'snow' };
-  if (code >= 95) return { icon: '⚡', label: '雷雨', category: 'thunder' };
-  return { icon: '❓', label: '不明', category: 'unknown' };
+    return { short: '雪', label: '雪', category: 'snow' };
+  if (code >= 95) return { short: '雷', label: '雷雨', category: 'thunder' };
+  return { short: '不明', label: '不明', category: 'unknown' };
 }
 
 /** "YYYY-MM" ごとにまとめる */

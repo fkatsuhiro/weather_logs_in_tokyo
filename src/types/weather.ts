@@ -5,7 +5,8 @@ export interface WeatherData {
 }
 
 export interface WeatherDisplay {
-  icon: string;
+  /** 狭い場所向けの短い表記 */
+  short: string;
   label: string;
   category: WeatherCategory;
 }
@@ -32,8 +33,6 @@ export interface MonthlySummary {
   firstDate: string;
   lastDate: string;
 }
-
-export type ViewMode = 'daily' | 'monthly';
 
 export interface DailyStats {
   day: number;
