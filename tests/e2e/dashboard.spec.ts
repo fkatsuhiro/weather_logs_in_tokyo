@@ -62,7 +62,6 @@ test.describe('天気ダッシュボード', () => {
     await page.goBack();
     await expect(page.getByTestId('map-city-tokyo')).toBeVisible();
   });
-});
 
 /** 2015-01-01 〜 2026-08-31。2026年8月は31日あり6週にまたがる。年はページ分割される数にする */
 function longHistory() {
@@ -113,7 +112,7 @@ test.describe('画面がスクロールしない', () => {
     test(`${viewport.width}x${viewport.height}`, async ({ page }) => {
       await page.route('**/data/history/*.json', (route) => route.fulfill({ json: longHistory() }));
       await page.setViewportSize(viewport);
-      await page.goto('/weather_logs_in_tokyo/');
+      await page.reload();
 
       await expect(page.getByText('最終更新')).toBeVisible();
       await expectNoScroll(page, '地図');
@@ -139,9 +138,9 @@ test.describe('画面がスクロールしない', () => {
 
   test('小さな横向き画面でも本文はスクロールして最後まで到達できる', async ({ page }) => {
     await page.setViewportSize({ width: 640, height: 320 });
-    await page.goto('/weather_logs_in_tokyo/');
     await nav(page, '日別');
     await page.getByTestId('day-detail').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('day-detail')).toBeInViewport({ ratio: 1 });
   });
+});
 });
