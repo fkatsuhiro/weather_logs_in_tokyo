@@ -71,4 +71,4 @@ export default defineConfig([
   },
 ])
 ```
-# weather_logs_in_tokyo
+# weather_statistics
