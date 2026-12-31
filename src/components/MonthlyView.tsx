@@ -65,7 +65,7 @@ function TemperatureChart({ data }: { data: DailyStats[] }) {
               <text x={PAD.left - 6} y={yOf(t)} textAnchor="end" dominantBaseline="middle">{t}</text>
             </g>
           ))}
-          <path d={rangePath} fill="var(--c-fill)" />
+          <path d={rangePath} fill="var(--c-accent-soft)" />
           <path d={linePath(avgPts)} fill="none" stroke="var(--c-accent)" strokeWidth="2" />
           {avgPts.map(([cx, cy], i) => (
             <circle key={data[i].date} cx={cx} cy={cy} r="2.5" fill="var(--c-accent)" />
@@ -85,7 +85,7 @@ function WeatherDistribution({ counts, total }: { counts: Partial<Record<Weather
   return (
     <ul className="rows">
       {sorted.map(([cat, count]) => (
-        <li key={cat}>
+        <li key={cat} className={`wx-${cat}`}>
           <div className="row">
             <span>{CATEGORY_LABEL[cat]}</span>
             <span>{count}日</span>
@@ -136,14 +136,14 @@ export function MonthlyView({ tab, monthKey, records }: Props) {
       <p className="note">
         {current.firstDate} 〜 {current.lastDate} · {current.dataPoints}日分のデータ
       </p>
-      <dl className="rows">
+      <dl className="summary">
         {[
           ['平均気温', `${current.avgTemp.toFixed(1)}℃`],
           ['最高気温', `${current.maxTemp.toFixed(1)}℃`],
           ['最低気温', `${current.minTemp.toFixed(1)}℃`],
           ['降水量', `${totalRain.toFixed(1)}mm`],
         ].map(([term, value]) => (
-          <div key={term} className="row"><dt>{term}</dt><dd>{value}</dd></div>
+          <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
         ))}
       </dl>
     </section>

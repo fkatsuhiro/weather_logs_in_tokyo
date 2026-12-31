@@ -40,12 +40,12 @@ export function DailyView({ records }: Props) {
           if (!record) {
             return <div key={date} className="day day-empty"><span>{i + 1}</span></div>;
           }
-          const { short, label } = getWeatherDisplay(record.weather_code);
+          const { short, label, category } = getWeatherDisplay(record.weather_code);
           return (
             <button
               key={date}
               type="button"
-              className="day"
+              className={`day wx-${category}`}
               data-testid="daily-card"
               aria-pressed={date === selected.date}
               aria-label={`${formatDate(date)} ${label} 最高${record.t_max.toFixed(1)}℃ 最低${record.t_min.toFixed(1)}℃`}
