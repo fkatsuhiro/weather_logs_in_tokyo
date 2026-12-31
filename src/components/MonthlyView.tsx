@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
-import type { WeatherCategory, WeatherData, DailyStats } from '../types/weather';
-import { buildMonthlySummaries, computeDailyStats } from '../utils/weatherUtils';
+import { useCallback, useState } from 'react';
+import type { WeatherCategory, DailyRecord, DailyStats } from '../types/weather';
+import { calcMonthlySummary, computeDailyStats } from '../utils/weatherUtils';
 
 // ── Design tokens ──────────────────────────────────────────────
 const CATEGORY_ICON: Record<WeatherCategory, string> = {
@@ -17,9 +17,9 @@ const CATEGORY_COLOR: Record<WeatherCategory, string> = {
 };
 
 // ── SVG temperature chart ──────────────────────────────────────
-const W = 560, H = 190;
-const PAD = { top: 18, right: 18, bottom: 38, left: 46 };
-const iW = W - PAD.left - PAD.right;
+// 幅はコンテナに合わせる（文字が縮小されて読めなくならないように）
+const DEFAULT_W = 560, H = 200;
+const PAD = { top: 12, right: 18, bottom: 28, left: 40 };
 const iH = H - PAD.top - PAD.bottom;
 
 function smoothPath(pts: [number, number][]): string {
@@ -41,7 +41,23 @@ function smoothPath(pts: [number, number][]): string {
   return d;
 }
 
+function useWidth() {
+  const [width, setWidth] = useState(DEFAULT_W);
+  const ref = useCallback((node: HTMLDivElement | null) => {
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(entry.contentRect.width);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
+
 function TemperatureChart({ data }: { data: DailyStats[] }) {
+  const [ref, W] = useWidth();
+  const iW = W - PAD.left - PAD.right;
+
   if (data.length === 0) {
     return <p style={{ textAlign: 'center', color: 'var(--c-muted)', padding: '24px 0' }}>データなし</p>;
   }
@@ -74,13 +90,21 @@ function TemperatureChart({ data }: { data: DailyStats[] }) {
   const gridTemps: number[] = [];
   for (let t = Math.ceil(tMin / 5) * 5; t <= tMax; t += 5) gridTemps.push(t);
 
-  // X-axis: show label every N days to avoid crowding
-  const labelEvery = data.length <= 8 ? 1 : data.length <= 16 ? 2 : 5;
+  // X軸ラベル: 1日と5日刻み。末尾は直前のラベルと離れている場合のみ
+  const labelDays = data
+    .map((d) => d.day)
+    .filter((day, i) => i === 0 || day % 5 === 0 || (i === data.length - 1 && day % 5 >= 3));
 
   return (
+    <div ref={ref}>
+    <div style={{ display: 'flex', gap: 16, fontSize: '0.75rem', color: 'var(--c-muted)', marginBottom: 6 }}>
+      <span><span style={{ display: 'inline-block', width: 14, height: 3, background: '#f97316', marginRight: 6, verticalAlign: 'middle' }} />日平均（℃）</span>
+      <span><span style={{ display: 'inline-block', width: 14, height: 10, background: 'rgba(96,165,250,0.3)', marginRight: 6, verticalAlign: 'middle' }} />最高〜最低</span>
+    </div>
     <svg
       viewBox={`0 0 ${W} ${H}`}
       style={{ width: '100%', display: 'block', overflow: 'visible' }}
+      role="img"
       aria-label="月間気温グラフ"
     >
       <defs>
@@ -134,27 +158,17 @@ function TemperatureChart({ data }: { data: DailyStats[] }) {
       ))}
 
       {/* X-axis labels */}
-      {data.map((d, i) =>
-        (i === 0 || i === data.length - 1 || i % labelEvery === 0) ? (
-          <text
-            key={d.day}
-            x={xOf(d.day).toFixed(1)} y={H - 6}
-            textAnchor="middle" fontSize="11" fill="#94a3b8" fontFamily="inherit"
-          >
-            {d.day}日
-          </text>
-        ) : null,
-      )}
-
-      {/* Legend */}
-      <g transform={`translate(${PAD.left}, ${PAD.top - 4})`}>
-        <line x1="0" y1="0" x2="14" y2="0" stroke="#f97316" strokeWidth="2.5" />
-        <circle cx="7" cy="0" r="3" fill="#fff" stroke="#f97316" strokeWidth="2" />
-        <text x="18" y="0" dominantBaseline="middle" fontSize="11" fill="#64748b" fontFamily="inherit">日別平均</text>
-        <rect x="80" y="-5" width="14" height="10" fill="url(#rangeGrad)" rx="2" />
-        <text x="97" y="0" dominantBaseline="middle" fontSize="11" fill="#64748b" fontFamily="inherit">最高〜最低</text>
-      </g>
+      {labelDays.map((day) => (
+        <text
+          key={day}
+          x={xOf(day).toFixed(1)} y={H - 6}
+          textAnchor="middle" fontSize="11" fill="#64748b" fontFamily="inherit"
+        >
+          {day}日
+        </text>
+      ))}
     </svg>
+    </div>
   );
 }
 
@@ -182,7 +196,7 @@ function WeatherDistribution({ counts, total }: { counts: Partial<Record<Weather
               }} />
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--c-muted)', textAlign: 'right', fontWeight: 500 }}>
-              {count}件
+              {count}日
             </div>
           </div>
         );
@@ -191,81 +205,19 @@ function WeatherDistribution({ counts, total }: { counts: Partial<Record<Weather
   );
 }
 
-// ── Month tabs ─────────────────────────────────────────────────
-function MonthTabs({ keys, selected, onChange }: { keys: string[]; selected: string; onChange: (k: string) => void }) {
-  return (
-    <div style={{
-      display: 'flex',
-      gap: '8px',
-      overflowX: 'auto',
-      paddingBottom: '2px',
-      scrollbarWidth: 'none',
-      msOverflowStyle: 'none',
-    }}>
-      {keys.map((key) => {
-        const [y, m] = key.split('-');
-        const active = key === selected;
-        return (
-          <button
-            key={key}
-            onClick={() => onChange(key)}
-            style={{
-              padding: '7px 18px',
-              borderRadius: 'var(--radius-pill)',
-              border: active ? 'none' : '1px solid var(--c-border)',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              fontSize: '0.88rem',
-              fontWeight: active ? 700 : 500,
-              color: active ? '#fff' : 'var(--c-muted)',
-              background: active
-                ? 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
-                : 'var(--c-card)',
-              boxShadow: active ? '0 2px 10px rgba(59,130,246,0.3)' : 'var(--shadow-sm)',
-              transition: 'all 0.2s ease',
-              letterSpacing: '-0.01em',
-            }}
-          >
-            {y}年{parseInt(m, 10)}月
-          </button>
-        );
-      })}
-    </div>
-  );
+// ── Main component ─────────────────────────────────────────────
+interface Props {
+  monthKey: string;
+  /** monthKey の月のレコード（1件以上） */
+  records: DailyRecord[];
 }
 
-// ── Main component ─────────────────────────────────────────────
-interface Props { logs: WeatherData[] }
-
-export function MonthlyView({ logs }: Props) {
-  const summaries = useMemo(() => buildMonthlySummaries(logs), [logs]);
-  const [selectedMonth, setSelectedMonth] = useState('');
-
-  const effectiveMonth = useMemo(() => {
-    if (selectedMonth && summaries.some((s) => s.monthKey === selectedMonth)) return selectedMonth;
-    return summaries[0]?.monthKey ?? '';
-  }, [selectedMonth, summaries]);
-
-  const current = summaries.find((s) => s.monthKey === effectiveMonth);
-  const dailyStats = useMemo(() => computeDailyStats(logs, effectiveMonth), [logs, effectiveMonth]);
-
-  if (summaries.length === 0) {
-    return <p style={{ textAlign: 'center', color: 'var(--c-muted)', padding: '60px 0' }}>データ取得中...</p>;
-  }
+export function MonthlyView({ monthKey, records }: Props) {
+  const current = calcMonthlySummary(monthKey, records);
+  const totalRain = records.reduce((s, r) => s + r.precipitation, 0);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Month tabs */}
-      <div className="card" style={{ padding: '14px 18px' }}>
-        <MonthTabs
-          keys={summaries.map((s) => s.monthKey)}
-          selected={effectiveMonth}
-          onChange={setSelectedMonth}
-        />
-      </div>
-
-      {current && (
-        <>
           {/* Stats header */}
           <div className="card" data-testid="monthly-card" style={{ padding: '22px 24px' }}>
             <div style={{ marginBottom: '18px' }}>
@@ -273,21 +225,21 @@ export function MonthlyView({ logs }: Props) {
                 {current.year}年{current.month}月
               </h2>
               <span style={{ fontSize: '0.8rem', color: 'var(--c-muted)' }}>
-                {current.firstDate} 〜 {current.lastDate} · {current.dataPoints}件のデータ
+                {current.firstDate} 〜 {current.lastDate} · {current.dataPoints}日分のデータ · 降水量 {totalRain.toFixed(1)}mm
               </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
               {[
                 { label: '平均気温', value: current.avgTemp.toFixed(1), color: '#f97316', bg: 'rgba(249,115,22,0.07)' },
                 { label: '最高気温', value: current.maxTemp.toFixed(1), color: '#ef4444', bg: 'rgba(239,68,68,0.07)' },
                 { label: '最低気温', value: current.minTemp.toFixed(1), color: '#3b82f6', bg: 'rgba(59,130,246,0.07)' },
               ].map(({ label, value, color, bg }) => (
-                <div key={label} style={{ background: bg, borderRadius: '12px', padding: '14px 12px', textAlign: 'center' }}>
+                <div key={label} style={{ background: bg, borderRadius: '12px', padding: '14px 4px', textAlign: 'center' }}>
                   <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--c-muted)', marginBottom: '6px' }}>
                     {label}
                   </div>
-                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color, letterSpacing: '-0.04em', lineHeight: 1 }}>
+                  <div style={{ fontSize: 'clamp(1.1rem, 5.5vw, 1.6rem)', fontWeight: 800, color, letterSpacing: '-0.04em', lineHeight: 1 }}>
                     {value}℃
                   </div>
                 </div>
@@ -297,17 +249,16 @@ export function MonthlyView({ logs }: Props) {
 
           {/* Temperature chart */}
           <div className="card" style={{ padding: '20px 20px 16px' }}>
-            <div className="section-label">気温推移（日別平均）</div>
-            <TemperatureChart data={dailyStats} />
+            <div className="section-label">気温推移</div>
+            <TemperatureChart data={computeDailyStats(records)} />
           </div>
 
           {/* Weather distribution */}
           <div className="card" data-testid="monthly-distribution" style={{ padding: '20px 24px' }}>
             <div className="section-label">天気の内訳</div>
+            <p style={{ margin: '0 0 12px', fontSize: '0.75rem', color: 'var(--c-muted)' }}>各日の「最も荒れた天気」で分類しています。少しの雨でも「雨」になります。</p>
             <WeatherDistribution counts={current.weatherCounts} total={current.dataPoints} />
           </div>
-        </>
-      )}
     </div>
   );
 }

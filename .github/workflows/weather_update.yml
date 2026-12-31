@@ -2,7 +2,7 @@ name: Update Weather and Deploy React App
 
 on:
   schedule:
-    - cron: '0 0,3,6,8,13 * * *' # 日本時間 9:00, 12:00, 15:00, 17:00, 22:00
+    - cron: '0 0 * * *' # 日本時間 9:00 (1日1回)
   workflow_dispatch: # 手動実行ボタン
   push:
     branches: [main]
@@ -12,57 +12,85 @@ permissions:
   pages: write
   id-token: write
 
+# データのコミットとデプロイが競合しないように直列化する
+concurrency:
+  group: weather-update
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      # 1. 天気データを取得して public/weather_log.json を更新
-      - name: Fetch Weather Data
-        run: |
-          RESPONSE=$(curl -s "https://api.open-meteo.com/v1/forecast?latitude=35.6785&longitude=139.6823&current=temperature_2m,weather_code&timezone=Asia%2FTokyo")
-          TIME=$(echo $RESPONSE | jq -r '.current.time')
-          TEMP=$(echo $RESPONSE | jq -r '.current.temperature_2m')
-          CODE=$(echo $RESPONSE | jq -r '.current.weather_code')
-          FILE="public/weather_log.json"
-          [ ! -f "$FILE" ] && echo "[]" > "$FILE"
-          NEW_DATA=$(jq -n --arg d "$TIME" --argjson c "$CODE" --argjson t "$TEMP" '{date: $d, weather_code: $c, temperature: $t}')
-          jq ". += [$NEW_DATA]" "$FILE" > tmp.json && mv tmp.json "$FILE"
-
-      # 2. React (Vite) のビルド準備
-      - name: Install pnpm
-        uses: pnpm/action-setup@v3
+        uses: actions/checkout@v7
         with:
-          version: 9
+          # 再実行や待機中の実行でも、ブランチの最新を取得する
+          ref: ${{ github.ref_name }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 10
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Unit tests
+        run: pnpm run test
+
+      - name: Script tests
+        run: node --test "scripts/*.test.mjs"
+
+      # 1. 天気データを取得して public/data を更新
+      # 失敗しても既存データでデプロイし、最後にジョブを失敗させる
+      - name: Fetch Weather Data
+        id: fetch
+        continue-on-error: true
+        run: node scripts/fetch-weather.mjs
+
+      # 2. デプロイに失敗してもデータが残るように、先に保存する (これで草が生える)
+      - name: Commit and Push data
+        if: steps.fetch.outcome == 'success'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add public/data
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: update weather data [skip ci]"
+            git pull --rebase
+            git push
+          fi
+
+      # 3. React (Vite) のビルドと GitHub Pages へのデプロイ
       - name: Build React App
         run: pnpm run build
 
-      # 3. GitHub Pagesへデプロイ
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
       - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v4
+        id: deployment
+        uses: actions/deploy-pages@v5
 
-      # 4. JSONの変更をリポジトリに保存 (これで草が生える)
-      - name: Commit and Push JSON
+      - name: Report fetch failure
+        if: steps.fetch.outcome == 'failure'
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add public/weather_log.json
-          git commit -m "chore: update weather data [skip ci]" || echo "No changes to commit"
-          git push
+          echo "::error::天気データの取得に失敗しました。既存のデータでデプロイしています。"
+          exit 1

@@ -6,7 +6,7 @@ test.describe('天気ダッシュボード', () => {
   });
 
   test('ページタイトルが表示される', async ({ page }) => {
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('東京 天気ダッシュボード');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('日本の天気ダッシュボード');
   });
 
   test('日別/月別トグルボタンが存在する', async ({ page }) => {
