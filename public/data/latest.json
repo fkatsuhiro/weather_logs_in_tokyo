@@ -1,55 +1,55 @@
 {
-  "updatedAt": "2027-01-01T00:53",
+  "updatedAt": "2027-01-01T01:45",
   "cities": {
     "sapporo": {
-      "time": "2027-01-01T00:45",
+      "time": "2027-01-01T01:45",
       "weather_code": 53,
-      "temperature": 1
+      "temperature": 0.9
     },
     "sendai": {
-      "time": "2027-01-01T00:45",
+      "time": "2027-01-01T01:45",
       "weather_code": 1,
-      "temperature": 1.9
+      "temperature": 1.8
     },
     "niigata": {
-      "time": "2027-01-01T00:45",
+      "time": "2027-01-01T01:45",
       "weather_code": 1,
-      "temperature": 5.2
+      "temperature": 5.3
     },
     "tokyo": {
-      "time": "2027-01-01T00:45",
+      "time": "2027-01-01T01:45",
       "weather_code": 1,
-      "temperature": 3.6
+      "temperature": 3.8
     },
     "nagoya": {
-      "time": "2027-01-01T00:45",
-      "weather_code": 51,
+      "time": "2027-01-01T01:45",
+      "weather_code": 55,
       "temperature": 5.5
     },
     "osaka": {
-      "time": "2027-01-01T00:45",
-      "weather_code": 51,
-      "temperature": 6.4
+      "time": "2027-01-01T01:45",
+      "weather_code": 3,
+      "temperature": 6.8
     },
     "hiroshima": {
-      "time": "2027-01-01T00:45",
-      "weather_code": 2,
-      "temperature": 6.9
+      "time": "2027-01-01T01:45",
+      "weather_code": 3,
+      "temperature": 6.8
     },
     "kochi": {
-      "time": "2027-01-01T00:45",
+      "time": "2027-01-01T01:45",
       "weather_code": 2,
-      "temperature": 9.2
+      "temperature": 8.6
     },
     "fukuoka": {
-      "time": "2027-01-01T00:45",
+      "time": "2027-01-01T01:45",
       "weather_code": 3,
-      "temperature": 10.8
+      "temperature": 10.2
     },
     "naha": {
-      "time": "2027-01-01T00:45",
-      "weather_code": 51,
-      "temperature": 18.9
+      "time": "2027-01-01T01:45",
+      "weather_code": 3,
+      "temperature": 18.5
     }
   }
 }
