@@ -1,51 +1,76 @@
+import { useState } from 'react';
 import type { DailyRecord } from '../types/weather';
 import { getWeatherDisplay } from '../utils/weatherUtils';
 
 interface Props {
-  /** 表示する期間のレコード（1か月分を想定） */
+  /** 同一月のレコード（1件以上） */
   records: DailyRecord[];
 }
 
-function tempColor(t: number): string {
-  if (t >= 30) return '#ef4444';
-  if (t >= 25) return '#f97316';
-  if (t >= 18) return '#a16207';
-  if (t >= 10) return '#3b82f6';
-  return '#0284c7';
-}
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
 const dateFormat = new Intl.DateTimeFormat('ja-JP', {
-  month: 'long', day: 'numeric', weekday: 'short',
+  month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC',
 });
 
+const formatDate = (date: string) => dateFormat.format(new Date(`${date}T00:00:00Z`));
+
+/** 月のカレンダー。選んだ日の詳細を下に表示する（初期値は最新の日） */
 export function DailyView({ records }: Props) {
+  const [picked, setPicked] = useState('');
+  const byDate = new Map(records.map((r) => [r.date, r]));
+  const selected = byDate.get(picked) ?? records.reduce((a, b) => (b.date > a.date ? b : a));
+
+  const monthKey = selected.date.slice(0, 7);
+  const [year, month] = monthKey.split('-').map(Number);
+  const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const display = getWeatherDisplay(selected.weather_code);
+
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12 }}>
-      {[...records].reverse().map((record) => {
-        const display = getWeatherDisplay(record.weather_code);
-        return (
-          <div
-            key={record.date}
-            className="card"
-            data-testid="daily-card"
-            style={{ padding: '14px 12px', textAlign: 'center' }}
-          >
-            <h3 style={{ margin: 0, fontSize: '0.88rem' }}>
-              {dateFormat.format(new Date(`${record.date}T00:00:00`))}
-            </h3>
-            <div style={{ fontSize: '1.8rem', lineHeight: 1.4 }}>{display.icon}</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--c-muted)' }}>{display.label}</div>
-            <div style={{ fontWeight: 800 }}>
-              <span style={{ color: tempColor(record.t_max) }}>{record.t_max.toFixed(1)}℃</span>
-              {' / '}
-              <span style={{ color: tempColor(record.t_min) }}>{record.t_min.toFixed(1)}℃</span>
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--c-muted)' }}>
-              平均 {record.t_mean.toFixed(1)}℃ · 降水 {record.precipitation.toFixed(1)}mm
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <>
+      <div className="weekdays" aria-hidden="true">
+        {WEEKDAYS.map((d) => <span key={d}>{d}</span>)}
+      </div>
+      <div className="calendar" role="group" aria-label="日ごとの天気">
+        {Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}
+        {Array.from({ length }, (_, i) => {
+          const date = `${monthKey}-${String(i + 1).padStart(2, '0')}`;
+          const record = byDate.get(date);
+          if (!record) {
+            return <div key={date} className="day day-empty"><span>{i + 1}</span></div>;
+          }
+          const { short, label } = getWeatherDisplay(record.weather_code);
+          return (
+            <button
+              key={date}
+              type="button"
+              className="day"
+              data-testid="daily-card"
+              aria-pressed={date === selected.date}
+              aria-label={`${formatDate(date)} ${label} 最高${record.t_max.toFixed(1)}℃ 最低${record.t_min.toFixed(1)}℃`}
+              onClick={() => setPicked(date)}
+            >
+              <span className="day-head"><span>{i + 1}</span><span>{short}</span></span>
+              <span className="day-max">{record.t_max.toFixed(1)}</span>
+              <span className="day-min">{record.t_min.toFixed(1)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="day-detail" data-testid="day-detail" aria-live="polite">
+        <h3>{formatDate(selected.date)} {display.label}</h3>
+        <dl className="inline-stats">
+          {[
+            ['最高', `${selected.t_max.toFixed(1)}℃`],
+            ['最低', `${selected.t_min.toFixed(1)}℃`],
+            ['平均', `${selected.t_mean.toFixed(1)}℃`],
+            ['降水', `${selected.precipitation.toFixed(1)}mm`],
+          ].map(([term, value]) => (
+            <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </>
   );
 }

@@ -24,8 +24,6 @@ interface Props {
 const MAINLAND_PATH = ringsToPath(MAINLAND_RINGS, projectMainland);
 const OKINAWA_PATH = ringsToPath(OKINAWA_RINGS, projectOkinawa);
 
-const LAND = { fill: '#dbeafe', stroke: '#93c5fd', strokeWidth: 0.8, strokeLinejoin: 'round' } as const;
-
 export function JapanMap({ cities, latest, selectedId, onSelect }: Props) {
   const items = cities.map((city) => ({
     city,
@@ -41,26 +39,19 @@ export function JapanMap({ cities, latest, selectedId, onSelect }: Props) {
   };
 
   return (
-    // transform: none keeps the map from lifting on hover like other cards
-    <div className="card" style={{ padding: 8, transform: 'none' }}>
-      <style>{`
-        .japan-map-city { cursor: pointer; outline: none; }
-        .japan-map-city:hover rect { stroke: var(--c-primary); }
-        .japan-map-city:focus-visible rect { stroke: var(--c-warm); stroke-width: 3; }
-      `}</style>
+    <div className="map">
       <svg
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         role="group"
         aria-label="日本の主要都市の最新の天気"
-        style={{ display: 'block', width: '100%', maxWidth: 600, height: 'auto', margin: '0 auto' }}
       >
-        <path d={MAINLAND_PATH} {...LAND} />
+        <path d={MAINLAND_PATH} className="map-land" />
 
-        <rect {...OKINAWA_INSET} rx={10} fill="none" stroke="var(--c-border)" strokeWidth={1.5} />
+        <rect {...OKINAWA_INSET} fill="none" stroke="var(--c-border)" />
         <text x={OKINAWA_INSET.x + 8} y={OKINAWA_INSET.y + 18} fontSize={11} fill="var(--c-muted)">
           沖縄
         </text>
-        <path d={OKINAWA_PATH} {...LAND} />
+        <path d={OKINAWA_PATH} className="map-land" />
 
         {/* Leader lines and dots go first so that they never cover a label */}
         <g aria-hidden="true">
@@ -71,8 +62,8 @@ export function JapanMap({ cities, latest, selectedId, onSelect }: Props) {
                 cx={dot[0]}
                 cy={dot[1]}
                 r={selected ? 5 : 3}
-                fill={selected ? 'var(--c-primary-dark)' : 'var(--c-text)'}
-                stroke="#fff"
+                fill={selected ? 'var(--c-accent)' : 'var(--c-text)'}
+                stroke="var(--c-bg)"
                 strokeWidth={1}
               />
             </g>
@@ -101,17 +92,16 @@ export function JapanMap({ cities, latest, selectedId, onSelect }: Props) {
                 y={y - LABEL_HEIGHT / 2}
                 width={LABEL_WIDTH}
                 height={LABEL_HEIGHT}
-                rx={9}
-                fill={selected ? 'var(--c-primary-dark)' : 'var(--c-card)'}
-                stroke={selected ? 'var(--c-primary-dark)' : 'var(--c-border)'}
-                strokeWidth={1.5}
+                fill={selected ? 'var(--c-accent)' : 'var(--c-bg)'}
+                stroke={selected ? 'var(--c-accent)' : 'var(--c-muted)'}
+                strokeWidth={1}
               />
-              <g fill={selected ? '#fff' : 'var(--c-text)'} textAnchor="middle" style={{ userSelect: 'none' }}>
+              <g className="map-label" fill={selected ? 'var(--c-bg)' : 'var(--c-text)'} textAnchor="middle">
                 <text x={x} y={y - 3} fontSize={13} fontWeight={700}>
                   {city.name}
                 </text>
                 <text x={x} y={y + 13} fontSize={13}>
-                  {display ? `${display.icon} ${temperature}°` : '—'}
+                  {display ? `${display.short} ${temperature}°` : '—'}
                 </text>
               </g>
             </g>

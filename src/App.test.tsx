@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -30,6 +30,7 @@ const fetchMock = vi.fn((url: string) => {
 
 beforeEach(() => {
   fetchMock.mockClear();
+  window.location.hash = '#/daily';
   vi.stubGlobal('fetch', fetchMock);
   vi.spyOn(console, 'error').mockImplementation(() => {});
   routes = {
@@ -43,11 +44,20 @@ afterEach(() => {
 });
 
 describe('App', () => {
+  const go = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    await user.click(screen.getByRole('link', { name }));
+    await waitFor(() => expect(screen.getByRole('link', { name })).toHaveAttribute('aria-current', 'page'));
+  };
+
   it('読み込み中を表示し、その後最新月の履歴と統計を表示する', async () => {
     render(<App />);
     expect(screen.getByText('東京の履歴を読み込み中...')).toBeInTheDocument();
     expect(await screen.findAllByTestId('daily-card')).toHaveLength(2);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    await go(user, '統計');
     expect(screen.getByTestId('stats')).toHaveTextContent('3');
+    await go(user, '地図');
     expect(screen.getByTestId('map')).toHaveTextContent('tokyo');
     expect(screen.getByText(/最終更新: 2026-12-31 09:00/)).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -66,10 +76,20 @@ describe('App', () => {
     await screen.findAllByTestId('daily-card');
     await user.click(screen.getByRole('button', { name: '前の月' }));
     expect(screen.getAllByTestId('daily-card')).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: '月別サマリー' }));
+    await go(user, '月別');
     expect(screen.getByTestId('monthly-card')).toHaveTextContent('2026年11月');
-    expect(screen.getByTestId('monthly-distribution')).toHaveTextContent('1日');
     expect(screen.queryByTestId('daily-card')).not.toBeInTheDocument();
+    await go(user, '天気の内訳');
+    expect(screen.getByTestId('monthly-distribution')).toHaveTextContent('1日');
+  });
+
+  it('日を選ぶと詳細が切り替わる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findAllByTestId('daily-card');
+    expect(screen.getByTestId('day-detail')).toHaveTextContent('12月2日');
+    await user.click(screen.getByRole('button', { name: /^12月1日/ }));
+    expect(screen.getByTestId('day-detail')).toHaveTextContent('12月1日');
   });
 
   it('取得失敗はエラー表示し、再読み込みできる', async () => {
@@ -79,13 +99,14 @@ describe('App', () => {
     routes['latest.json'] = () => new Response('<!doctype html>');
     render(<App />);
     expect(await screen.findByText('東京の履歴を取得できませんでした')).toBeInTheDocument();
-    expect(screen.getByText('最新の天気を取得できませんでした')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
     routes['tokyo.json'] = ok;
     const alert = screen.getByText('東京の履歴を取得できませんでした').parentElement!;
     await user.click(within(alert).getByRole('button', { name: '再読み込み' }));
     expect(await screen.findAllByTestId('daily-card')).toHaveLength(2);
+    await go(user, '地図');
+    expect(screen.getByText('最新の天気を取得できませんでした')).toBeInTheDocument();
   });
 
   it('不正レコードは除外する', async () => {
@@ -99,6 +120,8 @@ describe('App', () => {
     routes['tokyo.json'] = () => json([{ date: 'null' }]);
     render(<App />);
     expect(await screen.findByText('表示できる履歴データがありません')).toBeInTheDocument();
+    window.location.hash = '#/stats';
+    expect(await screen.findByRole('link', { name: '数値表' })).toBeInTheDocument();
     expect(screen.queryByTestId('stats')).not.toBeInTheDocument();
   });
 
@@ -116,9 +139,9 @@ describe('App', () => {
     expect(screen.getByText('大阪の履歴を読み込み中...')).toBeInTheDocument();
 
     await user.selectOptions(select, 'naha');
-    expect(await screen.findByText('25.0℃')).toBeInTheDocument();
+    expect(await screen.findByTestId('day-detail')).toHaveTextContent('25.0℃');
     await act(async () => resolveSlow(json([record('2026-12-01', 33)])));
-    expect(screen.queryByText('33.0℃')).not.toBeInTheDocument();
-    expect(screen.getByText('25.0℃')).toBeInTheDocument();
+    expect(screen.getByTestId('day-detail')).toHaveTextContent('25.0℃');
+    expect(screen.getByTestId('day-detail')).not.toHaveTextContent('33.0℃');
   });
 });
