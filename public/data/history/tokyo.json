@@ -2188,5 +2188,6 @@
   {"date":"2026-12-27","weather_code":1,"t_max":6.8,"t_min":-2.9,"t_mean":1.5,"precipitation":0},
   {"date":"2026-12-28","weather_code":0,"t_max":8.1,"t_min":-2.5,"t_mean":2.2,"precipitation":0},
   {"date":"2026-12-29","weather_code":1,"t_max":10.1,"t_min":-1,"t_mean":4,"precipitation":0},
-  {"date":"2026-12-30","weather_code":3,"t_max":9.5,"t_min":0.2,"t_mean":4.8,"precipitation":0}
+  {"date":"2026-12-30","weather_code":3,"t_max":9.5,"t_min":0.2,"t_mean":4.8,"precipitation":0},
+  {"date":"2026-12-31","weather_code":53,"t_max":7.1,"t_min":1.4,"t_mean":4.1,"precipitation":1.9}
 ]
