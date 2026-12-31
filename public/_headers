@@ -1,0 +1,7 @@
+# Vite が出力するハッシュ付きファイルは内容が変わると名前も変わるため、長期キャッシュする
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 天気データは毎日更新されるため、利用のたびに再検証する
+/data/*
+  Cache-Control: public, max-age=0, must-revalidate

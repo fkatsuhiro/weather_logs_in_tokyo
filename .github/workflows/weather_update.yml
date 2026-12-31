@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 # データのコミットとデプロイが競合しないように直列化する
 concurrency:
@@ -19,11 +17,10 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    # 本番デプロイとデータのコミットは main からのみ行う (他ブランチでの手動実行はスキップ)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -76,18 +73,17 @@ jobs:
             git push
           fi
 
-      # 3. React (Vite) のビルドと GitHub Pages へのデプロイ
+      # 3. React (Vite) のビルドと Cloudflare Pages へのデプロイ (Direct Upload)
+      # データのコミットは [skip ci] 付きのため、Cloudflare の Git 連携ではビルドされない
       - name: Build React App
         run: pnpm run build
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      # 出力先とプロジェクト名は wrangler.jsonc で指定
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler pages deploy --branch=main
 
       - name: Report fetch failure
         if: steps.fetch.outcome == 'failure'
