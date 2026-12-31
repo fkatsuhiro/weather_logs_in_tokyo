@@ -76,7 +76,7 @@ export function JapanMap({ cities, latest, selectedId, onSelect }: Props) {
           return (
             <g
               key={city.id}
-              className="japan-map-city"
+              className={`japan-map-city wx-${display?.category ?? 'unknown'}`}
               data-testid={`map-city-${city.id}`}
               role="button"
               tabIndex={0}
@@ -92,11 +92,11 @@ export function JapanMap({ cities, latest, selectedId, onSelect }: Props) {
                 y={y - LABEL_HEIGHT / 2}
                 width={LABEL_WIDTH}
                 height={LABEL_HEIGHT}
-                fill={selected ? 'var(--c-accent)' : 'var(--c-bg)'}
-                stroke={selected ? 'var(--c-accent)' : 'var(--c-muted)'}
-                strokeWidth={1}
+                rx={8}
+                stroke={selected ? 'var(--c-accent)' : 'var(--c-border)'}
+                strokeWidth={selected ? 4 : 1}
               />
-              <g className="map-label" fill={selected ? 'var(--c-bg)' : 'var(--c-text)'} textAnchor="middle">
+              <g className="map-label" fill="var(--c-text)" textAnchor="middle">
                 <text x={x} y={y - 3} fontSize={13} fontWeight={700}>
                   {city.name}
                 </text>

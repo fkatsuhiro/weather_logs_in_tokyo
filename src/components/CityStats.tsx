@@ -62,8 +62,8 @@ function TemperatureClimate({ months }: { months: MonthClimate[] }) {
 
   // 色だけに頼らないよう、線種と点の塗りでも区別する
   const series = [
-    { key: 'meanMax', label: '最高', color: 'var(--c-text)', dash: undefined, fill: 'var(--c-text)', keyClass: 'key-line' },
-    { key: 'meanMin', label: '最低', color: 'var(--c-accent)', dash: '5 3', fill: 'var(--c-bg)', keyClass: 'key-line key-dashed' },
+    { key: 'meanMax', label: '最高', color: 'var(--c-hot)', dash: undefined, fill: 'var(--c-hot)', keyClass: 'key-line' },
+    { key: 'meanMin', label: '最低', color: 'var(--c-cold)', dash: '5 3', fill: 'var(--c-bg)', keyClass: 'key-line key-dashed' },
   ] as const;
 
   const summary = months
@@ -114,7 +114,7 @@ function RainClimate({ months }: { months: MonthClimate[] }) {
         <Axis ticks={[0, max / 2, max]} y={y} chart={chart} />
         {months.map((m, i) =>
           m.precipitation === null ? null : (
-            <rect key={m.month} x={x(i) - step * 0.3} width={step * 0.6} y={y(m.precipitation)} height={y(0) - y(m.precipitation)} fill="var(--c-accent)" />
+            <rect key={m.month} x={x(i) - step * 0.3} width={step * 0.6} y={y(m.precipitation)} height={y(0) - y(m.precipitation)} rx={3} fill="var(--c-cold)" />
           ),
         )}
       </svg>
@@ -242,7 +242,7 @@ function CategoryList({ records }: { records: DailyRecord[] }) {
       <p className="note">各日の「最も荒れた天気」で分類しています。少しの雨でも「雨」になります。</p>
       <ul className="rows">
         {categoryDistribution(records).map(({ category, count, ratio }) => (
-          <li key={category}>
+          <li key={category} className={`wx-${category}`}>
             <div className="row">
               <span>{CATEGORY[category]}</span>
               <span>{count}日（{(ratio * 100).toFixed(1)}%）</span>
