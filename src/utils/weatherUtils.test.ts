@@ -23,7 +23,7 @@ describe('getWeatherDisplay', () => {
     const d = getWeatherDisplay(0);
     expect(d.label).toBe('快晴');
     expect(d.category).toBe('clear');
-    expect(d.icon).toBe('☀️');
+    expect(d.short).toBe('晴');
   });
 
   it('code=1〜3 → partly_cloudy', () => {

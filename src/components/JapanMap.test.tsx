@@ -25,7 +25,7 @@ describe('JapanMap', () => {
     for (const city of cities) {
       expect(screen.getByTestId(`map-city-${city.id}`)).toHaveTextContent(city.name);
     }
-    expect(screen.getByRole('button', { name: '東京 快晴 8.0℃' })).toHaveTextContent('☀️ 8.0°');
+    expect(screen.getByRole('button', { name: '東京 快晴 8.0℃' })).toHaveTextContent('晴 8.0°');
     expect(screen.getByRole('button', { name: '札幌 データなし' })).toHaveTextContent('—');
   });
 
