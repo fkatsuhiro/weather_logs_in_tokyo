@@ -1,55 +1,55 @@
 {
-  "updatedAt": "2027-01-01T01:45",
+  "updatedAt": "2027-01-01T14:00",
   "cities": {
     "sapporo": {
-      "time": "2027-01-01T01:45",
-      "weather_code": 53,
-      "temperature": 0.9
+      "time": "2027-01-01T14:00",
+      "weather_code": 1,
+      "temperature": -1.8
     },
     "sendai": {
-      "time": "2027-01-01T01:45",
+      "time": "2027-01-01T14:00",
       "weather_code": 1,
-      "temperature": 1.8
+      "temperature": 3.6
     },
     "niigata": {
-      "time": "2027-01-01T01:45",
-      "weather_code": 1,
-      "temperature": 5.3
+      "time": "2027-01-01T14:00",
+      "weather_code": 51,
+      "temperature": 2.2
     },
     "tokyo": {
-      "time": "2027-01-01T01:45",
-      "weather_code": 1,
-      "temperature": 3.8
+      "time": "2027-01-01T14:00",
+      "weather_code": 0,
+      "temperature": 12.8
     },
     "nagoya": {
-      "time": "2027-01-01T01:45",
-      "weather_code": 55,
-      "temperature": 5.5
+      "time": "2027-01-01T14:00",
+      "weather_code": 2,
+      "temperature": 7.1
     },
     "osaka": {
-      "time": "2027-01-01T01:45",
-      "weather_code": 3,
-      "temperature": 6.8
+      "time": "2027-01-01T14:00",
+      "weather_code": 2,
+      "temperature": 6.2
     },
     "hiroshima": {
-      "time": "2027-01-01T01:45",
-      "weather_code": 3,
-      "temperature": 6.8
+      "time": "2027-01-01T14:00",
+      "weather_code": 2,
+      "temperature": 1.6
     },
     "kochi": {
-      "time": "2027-01-01T01:45",
-      "weather_code": 2,
-      "temperature": 8.6
+      "time": "2027-01-01T14:00",
+      "weather_code": 0,
+      "temperature": 4.1
     },
     "fukuoka": {
-      "time": "2027-01-01T01:45",
-      "weather_code": 3,
-      "temperature": 10.2
+      "time": "2027-01-01T14:00",
+      "weather_code": 2,
+      "temperature": 2
     },
     "naha": {
-      "time": "2027-01-01T01:45",
+      "time": "2027-01-01T14:00",
       "weather_code": 3,
-      "temperature": 18.5
+      "temperature": 15.9
     }
   }
 }
