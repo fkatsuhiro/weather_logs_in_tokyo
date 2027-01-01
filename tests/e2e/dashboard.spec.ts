@@ -8,7 +8,7 @@ const subNav = (page: Page, name: string) =>
 
 test.describe('天気ダッシュボード', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/weather_statistics/');
+    await page.goto('./');
   });
 
   test('ページタイトルが表示される', async ({ page }) => {
