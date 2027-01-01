@@ -1,23 +1,22 @@
-name: Update Weather and Deploy React App
+name: Update Weather Data
 
+# サイトのビルドとデプロイは、Cloudflare Pages の Git 連携が main への push を受けて行う
 on:
   schedule:
     - cron: '0 0 * * *' # 日本時間 9:00 (1日1回)
   workflow_dispatch: # 手動実行ボタン
-  push:
-    branches: [main]
 
 permissions:
   contents: write
 
-# データのコミットとデプロイが競合しないように直列化する
+# データのコミットが競合しないように直列化する
 concurrency:
   group: weather-update
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    # 本番デプロイとデータのコミットは main からのみ行う (他ブランチでの手動実行はスキップ)
+  update-data:
+    # データのコミットは main からのみ行う (他ブランチでの手動実行はスキップ)
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -28,39 +27,19 @@ jobs:
           # 再実行や待機中の実行でも、ブランチの最新を取得する
           ref: ${{ github.ref_name }}
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 10
-
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 24
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm run lint
-
-      - name: Unit tests
-        run: pnpm run test
+          node-version-file: .node-version
 
       - name: Script tests
         run: node --test "scripts/*.test.mjs"
 
-      # 1. 天気データを取得して public/data を更新
-      # 失敗しても既存データでデプロイし、最後にジョブを失敗させる
       - name: Fetch Weather Data
-        id: fetch
-        continue-on-error: true
         run: node scripts/fetch-weather.mjs
 
-      # 2. デプロイに失敗してもデータが残るように、先に保存する (これで草が生える)
+      # コミットメッセージに [skip ci] を付けない (付けると Cloudflare のデプロイが省かれる場合がある)
       - name: Commit and Push data
-        if: steps.fetch.outcome == 'success'
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
@@ -68,25 +47,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: update weather data [skip ci]"
+            git commit -m "chore: update weather data"
             git pull --rebase
             git push
           fi
-
-      # 3. React (Vite) のビルドと Cloudflare Pages へのデプロイ (Direct Upload)
-      # データのコミットは [skip ci] 付きのため、Cloudflare の Git 連携ではビルドされない
-      - name: Build React App
-        run: pnpm run build
-
-      # 出力先とプロジェクト名は wrangler.jsonc で指定
-      - name: Deploy to Cloudflare Pages
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler pages deploy --branch=main
-
-      - name: Report fetch failure
-        if: steps.fetch.outcome == 'failure'
-        run: |
-          echo "::error::天気データの取得に失敗しました。既存のデータでデプロイしています。"
-          exit 1

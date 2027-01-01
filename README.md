@@ -75,37 +75,38 @@ export default defineConfig([
 
 ## Cloudflare Pages へのデプロイ
 
-GitHub Actions (`.github/workflows/weather_update.yml`) から `wrangler pages deploy` でアップロードします (Direct Upload)。
-Cloudflare 側の Git 連携は設定しないでください。日次のデータ更新コミットは `[skip ci]` 付きのため、Git 連携ではデプロイされません。
+Cloudflare Pages の GitHub 連携でデプロイします。`main` への push で本番が、PR のブランチへの push でプレビューが更新されます。
+天気データは GitHub Actions (`.github/workflows/weather_update.yml`) が毎日コミットし、その push でサイトが再ビルドされます。
 
-以下の手順 1〜3 は、この変更を `main` にマージする前に済ませてください。
+Wrangler でのアップロード (Direct Upload) 用のプロジェクトは作らないでください。あとから Git 連携に変更できません。
 
-### 1. Pages プロジェクトを作成する (初回のみ)
+### 1. プロジェクトを作成して連携する (初回のみ)
 
-```bash
-pnpm install
-pnpm exec wrangler login
-pnpm exec wrangler pages project create weather-statistics --production-branch=main
-```
+Cloudflare ダッシュボードの Workers & Pages から Pages のプロジェクトを作成し、Git リポジトリのインポートを選びます。
+GitHub 側の権限は「Only select repositories」でこのリポジトリだけを許可してください。
 
-別の名前にする場合は、`wrangler.jsonc` の `name` も合わせて変更してください。
-公開 URL はコマンドの出力で確認します。
-
-### 2. API トークンを作成する
-
-Cloudflare ダッシュボードで Custom Token を作成し、権限は **Account > Cloudflare Pages > Edit** のみを付与します。
-対象アカウントも、使用するアカウントに限定してください。
-
-### 3. GitHub の Secrets を登録する
-
-リポジトリの Settings > Secrets and variables > Actions に次の 2 つを登録します。値はコミットしないでください。
-
-| 名前 | 値 |
+| 項目 | 値 |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | 手順 2 のトークン |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare のアカウント ID |
+| Project name | `weather-statistics` (`wrangler.jsonc` の `name` と合わせる) |
+| Production branch | `main` |
+| Build command | `pnpm build` |
+| Build output directory | `dist` |
+| 環境変数 | `PNPM_VERSION` = `10.33.0` |
 
-マージ後のワークフロー実行 (手動実行は `main` を選択) で、デプロイが成功することを確認します。
+Node.js のバージョンは `.node-version` で指定しています。
+
+### 2. 確認してから切り替える
+
+1. PR のプレビュー URL で表示を確認してからマージします。マージ前の本番は正しく表示されません。
+2. 本番 URL の表示を確認します。
+3. 翌日のデータ更新がサイトに反映されることを確認します。
+
+### 3. GitHub Pages を停止する
+
+上の確認が済んだら、リポジトリの Settings > Pages で公開を停止します
+(Source が GitHub Actions の場合は、公開中のサイトのメニューから Unpublish site を選びます)。
+マージ後の GitHub Pages は更新されません。
+旧 URL (`/weather_statistics/` や `/weather_logs_in_tokyo/`) からの自動転送はないため、リンクを掲載している場合は差し替えてください。
 
 ### ローカルでのプレビュー
 
@@ -115,9 +116,3 @@ pnpm exec wrangler pages dev
 ```
 
 http://localhost:8788 で確認できます。Cloudflare へのログインは不要です。
-
-### 4. GitHub Pages を無効化する
-
-Cloudflare Pages の表示を確認したあと、リポジトリの Settings > Pages で公開を停止します
-(Source が GitHub Actions の場合は、公開中のサイトのメニューから Unpublish site を選びます)。
-旧 URL (`/weather_statistics/` や `/weather_logs_in_tokyo/`) からの自動転送はないため、リンクを掲載している場合は差し替えてください。
