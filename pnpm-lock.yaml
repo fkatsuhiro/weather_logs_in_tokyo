@@ -31,8 +31,8 @@ importers:
         specifier: ^14.6.15
         version: 14.6.15(@testing-library/dom@10.4.1)
       '@types/node':
-        specifier: ^24.19.5
-        version: 24.19.5
+        specifier: ^25.9.13
+        version: 25.9.13
       '@types/react':
         specifier: ^19.3.4
         version: 19.3.4
@@ -41,7 +41,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.4.0
-        version: 6.4.0(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2))
+        version: 6.4.0(vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2))
       '@vitest/coverage-v8':
         specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
@@ -74,13 +74,13 @@ importers:
         version: 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       vite:
         specifier: ^8.4.6
-        version: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)
+        version: 8.4.6(@types/node@25.9.13)(esbuild@0.28.2)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2))
+        version: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2))
       wrangler:
         specifier: ^4.177.0
-        version: 4.177.0(@types/node@24.19.5)(vitest@4.1.12)
+        version: 4.177.0(@types/node@25.9.13)(vitest@4.1.12)
 
 packages:
 
@@ -861,8 +861,8 @@ packages:
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
-  '@types/node@24.19.5':
-    resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
+  '@types/node@25.9.13':
+    resolution: {integrity: sha512-vzPPlEs2Veumo9M6+khDmALe3ToEonwvctSNFye/nwEFS3KhUzyxCKfZkbZLnDi03qF4PfUiB81X7thgjAbntg==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -2157,7 +2157,7 @@ snapshots:
       dotenv: 16.3.1
       undici: 8.13.1
     optionalDependencies:
-      vitest: 4.1.12(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2))
+      vitest: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -2587,7 +2587,7 @@ snapshots:
 
   '@types/json-schema@7.0.15': {}
 
-  '@types/node@24.19.5':
+  '@types/node@25.9.13':
     dependencies:
       undici-types: 7.24.6
 
@@ -2601,7 +2601,7 @@ snapshots:
 
   '@types/ws@8.5.10':
     dependencies:
-      '@types/node': 24.19.5
+      '@types/node': 25.9.13
 
   '@types/yargs-parser@21.0.3': {}
 
@@ -2706,10 +2706,10 @@ snapshots:
       '@typescript-eslint/types': 8.79.0
       eslint-visitor-keys: 5.0.1
 
-  '@vitejs/plugin-react@6.4.0(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2))':
+  '@vitejs/plugin-react@6.4.0(vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)
+      vite: 8.4.6(@types/node@25.9.13)(esbuild@0.28.2)
 
   '@vitest/coverage-v8@4.1.12(vitest@4.1.12)':
     dependencies:
@@ -2723,7 +2723,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 4.1.12(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2))
+      vitest: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -2734,13 +2734,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.12(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2))':
+  '@vitest/mocker@4.1.12(vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)
+      vite: 8.4.6(@types/node@25.9.13)(esbuild@0.28.2)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -3254,12 +3254,12 @@ snapshots:
 
   min-indent@1.0.1: {}
 
-  miniflare@5.20261217.1(@types/node@24.19.5):
+  miniflare@5.20261217.1(@types/node@25.9.13):
     dependencies:
       '@cloudflare/workers-types': 5.20261217.1
       '@cspotcode/source-map-support': 0.8.1
       '@types/ws': 8.5.10
-      sharp: 0.35.5(@types/node@24.19.5)
+      sharp: 0.35.5(@types/node@25.9.13)
       undici: 8.13.1
       workerd: 1.20261217.1
       ws: 8.23.1
@@ -3412,7 +3412,7 @@ snapshots:
 
   semver@7.8.6: {}
 
-  sharp@0.35.5(@types/node@24.19.5):
+  sharp@0.35.5(@types/node@25.9.13):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -3443,7 +3443,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
-      '@types/node': 24.19.5
+      '@types/node': 25.9.13
 
   shebang-command@2.0.0:
     dependencies:
@@ -3575,7 +3575,7 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2):
+  vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -3583,15 +3583,15 @@ snapshots:
       rolldown: 1.6.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 24.19.5
+      '@types/node': 25.9.13
       esbuild: 0.28.2
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitest@4.1.12(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)):
+  vitest@4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2))
+      '@vitest/mocker': 4.1.12(vite@8.4.6(@types/node@25.9.13)(esbuild@0.28.2))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -3608,10 +3608,10 @@ snapshots:
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.1
-      vite: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)
+      vite: 8.4.6(@types/node@25.9.13)(esbuild@0.28.2)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 24.19.5
+      '@types/node': 25.9.13
       '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
       jsdom: 31.3.0
     transitivePeerDependencies:
@@ -3652,7 +3652,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261217.1
       '@cloudflare/workerd-windows-64': 1.20261217.1
 
-  wrangler@4.177.0(@types/node@24.19.5)(vitest@4.1.12):
+  wrangler@4.177.0(@types/node@25.9.13)(vitest@4.1.12):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261217.1)
@@ -3662,7 +3662,7 @@ snapshots:
       '@types/yargs': 17.0.24
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261217.1(@types/node@24.19.5)
+      miniflare: 5.20261217.1(@types/node@25.9.13)
       path-to-regexp: 6.3.0
       undici: 8.13.1
       unenv: 2.0.0-rc.24
